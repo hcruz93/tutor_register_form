@@ -51,6 +51,24 @@ function Home() {
                           Extranjero sin CURP
                         </label>
                       </div>
+                      <div className="CURP-showCURPInput">
+                        <div className="row mb-4 justify-content-md-center">
+                          <div className="col-12 text-center d-flex justify-content-center align-items-center gap-2 mt-3">
+                            <input className="curpInput border border-dark shadow"
+                            type="text"
+                            name="curp"
+                            placeholder="Ingresa la CURP del tutor"
+                            minlength="18"
+                            maxlength="18"
+                            pattern = "[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[0-9A-Z]{2}"
+                            required
+                            />
+                            <button className="btnCurp btn btn-primary btn-sm" type="button">
+                              BUSCAR CURP
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </form>
