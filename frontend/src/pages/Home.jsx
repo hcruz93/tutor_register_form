@@ -1,4 +1,4 @@
-import React, {useState} from 'react'
+import React, {useState, useEffect } from 'react'
 import axios from "axios";
 
 
@@ -8,6 +8,20 @@ function Home() {
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sexo, setSexo] = useState("");
+  const [fechaNacimiento, setFechaNacimiento] = useState("");
+
+  useEffect(() => {
+  if (resultado?.fecha_nacimiento) {
+      setFechaNacimiento(resultado.fecha_nacimiento);
+    }
+  }, [resultado]);
+
+  useEffect(() => {
+    if (resultado?.sexo) {
+      setSexo(resultado.sexo);
+    }
+  }, [resultado]);
 
   const handleBuscar = async () => {
     setLoading(true);
@@ -106,6 +120,93 @@ function Home() {
                       </div>
                     </div>
                     <div>
+                      <div className="row mb-4 justify-content-md-center">
+                        <div className="col-12 text-center">
+                          <label className="d-block" htmlFor="name">Nombre(s)</label>
+                          <input
+                            id="name"
+                            className="form-control border border-dark shadow"
+                            type="text"
+                            name="nombres"
+                            minLength={2}
+                            placeholder="Nombre(s)"
+                            defaultValue={resultado?.nombre}
+                            required
+                          />
+                        </div>   
+                      </div>
+                      <div className="row mb-4 justify-content-md-center">
+                        <div className="col-12 text-center">
+                          <label className="d-block" htmlFor="fatherLastName">Apellido paterno</label>
+                          <input
+                            id="fatherLastName"
+                            className="form-control border border-dark shadow"
+                            type="text"
+                            name="apellido_paterno"
+                            placeholder="Apellido paterno"
+                            defaultValue={resultado?.primer_apellido}
+                            required
+                          />
+                        </div>   
+                      </div>
+                      <div className="row mb-4 justify-content-md-center">
+                        <div className="col-12 text-center">
+                          <label className="d-block" htmlFor="motherLastName">Apellido materno</label>
+                          <input
+                            id="motherLastName"
+                            className="form-control border border-dark shadow"
+                            type="text"
+                            name="apellido_materno"
+                            placeholder="Apellido materno"
+                            defaultValue={resultado?.segundo_apellido}
+                            required
+                          />
+                        </div>   
+                      </div>
+                      <div className="row mb-4 justify-content-md-center">
+                        <div className="col-12 text-center">
+                          <label>Genero</label>
+                          <div className="d-flex justify-content-center gap-4">
+                            <label className="d-flex align-items-center gap-1" htmlFor="male">
+                              <input id="male" type="radio" name="genero" value="M"  checked={sexo === "H"} onChange={(e) => setSexo(e.target.value)} required />
+                              Masculino
+                            </label>
+                            <label className="d-flex align-items-center gap-1" htmlFor="female">
+                              <input id="female" type="radio" name="genero" value="F" checked={sexo === "M"} onChange={(e) => setSexo(e.target.value)} required />
+                              Femenino
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="row mb-4 justify-content-md-center">
+                        <div className="col-12 text-center">
+                          <label className="d-block" htmlFor="birthDate">Fecha de nacimiento</label>
+                          <input
+                            id="birthDate"
+                            className="form-control border border-dark shadow"
+                            type="date"
+                            name="fecha_nacimiento"
+                            placeholder="Fecha de nacimiento"
+                            value={fechaNacimiento}
+                            onChange={(e) => setFechaNacimiento(e.target.value)}
+                            required
+                          />
+                        </div>   
+                      </div>
+                      <div className="row mb-4 justify-content-md-center">
+                        <div className="col-12 text-center">
+                          <label className="d-block" htmlFor="nationality">Nacionalidad</label>
+                          <input
+                            id="nationality"
+                            className="form-control border border-dark shadow"
+                            type="text"
+                            name="nacionalidad"
+                            placeholder="Nacionalidad"
+                            defaultValue={resultado?.nacionalidad}
+                            required
+                          />
+                        </div>   
+                      </div>
                     {/* TODO: revisar y cambiar */}
                       {error && <p style={{ color: "red" }}>{error}</p>}
                       {resultado && (
