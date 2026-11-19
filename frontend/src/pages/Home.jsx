@@ -1,39 +1,45 @@
-import React, {useState, useEffect } from 'react'
+import React, {useState } from 'react'
 import axios from "axios";
 
 
 
 function Home() {
-  const [curp, setCurp] = useState("");
-  const [resultado, setResultado] = useState(null);
+  const [form, setForm]= useState({
+    tipoTutor: "",
+    curp: "",
+    nombre: "",
+    apellidoPaterno: "",
+    apellidoMaterno: "",
+    sexo: "",
+    fechaNacimiento: ""
+  })
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({...prev,[name]: name === "curp" ? value.toUpperCase(): value}));
+  }
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [sexo, setSexo] = useState("");
-  const [fechaNacimiento, setFechaNacimiento] = useState("");
-
-  useEffect(() => {
-  if (resultado?.fecha_nacimiento) {
-      setFechaNacimiento(resultado.fecha_nacimiento);
-    }
-  }, [resultado]);
-
-  useEffect(() => {
-    if (resultado?.sexo) {
-      setSexo(resultado.sexo);
-    }
-  }, [resultado]);
 
   const handleBuscar = async () => {
     setLoading(true);
     setError("");
-    setResultado(null);
 
     try {
       const response = await axios.post("http://localhost:8000/api/curp/buscar", {
-        curp: curp,
+        curp: form.curp,
       });
+      const data = response.data.data;
 
-      setResultado(response.data.data);
+      setForm((prev) => ({
+        ...prev,
+        nombre: data.nombre,
+        apellidoPaterno: data.primer_apellido,
+        apellidoMaterno: data.segundo_apellido,
+        sexo: data.sexo,
+        fechaNacimiento: data.fecha_nacimiento,
+      }));
     } catch (err) {
       if (err.response) {
         // El servidor respondió con un error (404, 422, etc.)
@@ -74,8 +80,10 @@ function Home() {
                         <label className="d-flex align-items-center gap-1">
                           <input
                             type="radio"
-                            name="tutorType"
+                            name="tipoTutor"
                             value="nacional"
+                            checked={form.tipoTutor === "nacional"}
+                            onChange={handleChange}
                             required
                           />
                           Nacional
@@ -83,8 +91,10 @@ function Home() {
                         <label className="d-flex align-items-center gap-1">
                           <input
                             type="radio"
-                            name="tutorType"
+                            name="tipoTutor"
                             value="extranjero_con_curp"
+                            checked={form.tipoTutor === "extranjero_con_curp"}
+                            onChange={handleChange}
                             required
                           />
                           Extranjero con CURP
@@ -92,8 +102,10 @@ function Home() {
                         <label className="d-flex align-items-center gap-1">
                           <input
                             type="radio"
-                            name="tutorType"
+                            name="tipoTutor"
                             value="extranjero_sin_curp"
+                            checked={form.tipoTutor === "extranjero_sin_curp"}
+                            onChange={handleChange}
                             required
                           />
                           Extranjero sin CURP
@@ -101,11 +113,12 @@ function Home() {
                       </div>
                       <div className="CURP-showCURPInput">
                         <div className="row mb-4 justify-content-md-center">
-                          <div className="col-12 text-center d-flex justify-content-center align-items-center gap-2 mt-3">
-                            <input className="curpInput border border-dark shadow"
-                            type="text"
-                            value={curp}
-                            onChange={(e) => setCurp(e.target.value.toUpperCase())}
+                          <div className="col-12 text-center d-flex  flex-column justify-content-center align-items-center gap-2 mt-3">
+                            <input className="form-control border border-dark shadow"
+                            type="text" 
+                            name="curp"
+                            value={form.curp}
+                            onChange={handleChange}
                             placeholder="Ingresa la CURP del tutor"
                             minLength={18}
                             maxLength={18}
@@ -127,10 +140,11 @@ function Home() {
                             id="name"
                             className="form-control border border-dark shadow"
                             type="text"
-                            name="nombres"
+                            name="nombre"
                             minLength={2}
                             placeholder="Nombre(s)"
-                            defaultValue={resultado?.nombre}
+                            value={form.nombre}
+                            onChange={handleChange}
                             required
                           />
                         </div>   
@@ -144,7 +158,8 @@ function Home() {
                             type="text"
                             name="apellido_paterno"
                             placeholder="Apellido paterno"
-                            defaultValue={resultado?.primer_apellido}
+                            value={form.apellidoPaterno}
+                            onChange={handleChange}
                             required
                           />
                         </div>   
@@ -158,7 +173,8 @@ function Home() {
                             type="text"
                             name="apellido_materno"
                             placeholder="Apellido materno"
-                            defaultValue={resultado?.segundo_apellido}
+                            value={form.apellidoMaterno}
+                            onChange={handleChange}
                             required
                           />
                         </div>   
@@ -168,11 +184,13 @@ function Home() {
                           <label>Genero</label>
                           <div className="d-flex justify-content-center gap-4">
                             <label className="d-flex align-items-center gap-1" htmlFor="male">
-                              <input id="male" type="radio" name="genero" value="M"  checked={sexo === "H"} onChange={(e) => setSexo(e.target.value)} required />
+                              <input id="male" type="radio" name="sexo" value="H"
+                                checked={form.sexo === "H"} onChange={handleChange} required />
                               Masculino
                             </label>
                             <label className="d-flex align-items-center gap-1" htmlFor="female">
-                              <input id="female" type="radio" name="genero" value="F" checked={sexo === "M"} onChange={(e) => setSexo(e.target.value)} required />
+                              <input id="female" type="radio" name="sexo" value="M" 
+                                checked={form.sexo === "M"} onChange={handleChange} required />
                               Femenino
                             </label>
                           </div>
@@ -185,41 +203,15 @@ function Home() {
                             id="birthDate"
                             className="form-control border border-dark shadow"
                             type="date"
-                            name="fecha_nacimiento"
-                            placeholder="Fecha de nacimiento"
-                            value={fechaNacimiento}
-                            onChange={(e) => setFechaNacimiento(e.target.value)}
+                            name="fechaNacimiento"
+                            value={form.fechaNacimiento}
+                            onChange={handleChange}
                             required
                           />
                         </div>   
-                      </div>
-                      <div className="row mb-4 justify-content-md-center">
-                        <div className="col-12 text-center">
-                          <label className="d-block" htmlFor="nationality">Nacionalidad</label>
-                          <input
-                            id="nationality"
-                            className="form-control border border-dark shadow"
-                            type="text"
-                            name="nacionalidad"
-                            placeholder="Nacionalidad"
-                            defaultValue={resultado?.nacionalidad}
-                            required
-                          />
-                        </div>   
-                      </div>
+                      </div>       
                     {/* TODO: revisar y cambiar */}
                       {error && <p style={{ color: "red" }}>{error}</p>}
-                      {resultado && (
-                        <div>
-                          <p><strong>Nombre:</strong> {resultado.nombre}</p>
-                          <p><strong>Primer apellido:</strong> {resultado.primer_apellido}</p>
-                          <p><strong>Segundo apellido:</strong> {resultado.segundo_apellido}</p>
-                          <p><strong>Fecha de nacimiento:</strong> {resultado.fecha_nacimiento}</p>
-                          <p><strong>Sexo:</strong> {resultado.sexo}</p>
-                          <p><strong>Entidad de nacimiento:</strong> {resultado.entidad_nacimiento}</p>
-                          <p><strong>Nacionalidad:</strong> {resultado.nacionalidad}</p>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </form>
