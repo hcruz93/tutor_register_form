@@ -21,6 +21,7 @@ function Home() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState("");
 
   const handleBuscar = async () => {
     setLoading(true);
@@ -54,6 +55,37 @@ function Home() {
     }
   };
 
+  const handleActualizar = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await axios.put("http://localhost:8000/api/curp/actualizar", {
+        curp: form.curp,
+        nombre: form.nombre,
+        primer_apellido: form.apellidoPaterno,
+        segundo_apellido: form.apellidoMaterno,
+        sexo: form.sexo,
+        fecha_nacimiento: form.fechaNacimiento,
+      });
+
+      setSuccess(response.data.message);
+    } catch (err) {
+      if (err.response?.status === 422) {
+        const errores = Object.values(err.response.data.errors).flat();
+        setError(errores.join(" | "));
+      } else if (err.response) {
+        setError(err.response.data.message || "Error al actualizar");
+      } else {
+        setError("Error de conexión con el servidor");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   return (
     <main className="container m-3">
@@ -67,7 +99,7 @@ function Home() {
           <div className="col-md-6">
             <div className="card shadow-lg" >
               <div className="card-body">
-                <form>
+                <form onSubmit={handleActualizar}>
                   <p className="text-muted small mb-4">
                     Capture los datos correspondientes.
                   </p>
@@ -156,7 +188,7 @@ function Home() {
                             id="fatherLastName"
                             className="form-control border border-dark shadow"
                             type="text"
-                            name="apellido_paterno"
+                            name="apellidoPaterno"
                             placeholder="Apellido paterno"
                             value={form.apellidoPaterno}
                             onChange={handleChange}
@@ -171,7 +203,7 @@ function Home() {
                             id="motherLastName"
                             className="form-control border border-dark shadow"
                             type="text"
-                            name="apellido_materno"
+                            name="apellidoMaterno"
                             placeholder="Apellido materno"
                             value={form.apellidoMaterno}
                             onChange={handleChange}
@@ -212,6 +244,11 @@ function Home() {
                       </div>       
                     {/* TODO: revisar y cambiar */}
                       {error && <p style={{ color: "red" }}>{error}</p>}
+                      {success && <p style={{ color: "green" }}>{success}</p>}
+
+                      <button type="submit" className="btn btn-success mt-2" disabled={loading}>
+                        {loading ? "Guardando..." : "Actualizar"}
+                      </button>
                     </div>
                   </div>
                 </form>

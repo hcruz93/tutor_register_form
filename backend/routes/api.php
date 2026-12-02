@@ -10,3 +10,4 @@ Route::get('/user', function (Request $request) {
 
 
 Route::post('/curp/buscar', [CurpController::class, 'buscar']);//TODO revisar como funciona
+Route::put('/curp/actualizar', [CurpController::class, 'actualizar']);//TODO revisar como funciona
