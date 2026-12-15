@@ -15,7 +15,24 @@ function Home() {
   })
 
   const handleChange = (e) => {
+    const initialForm = {
+      tipoTutor: "",
+      curp: "",
+      nombre: "",
+      apellidoPaterno: "",
+      apellidoMaterno: "",
+      sexo: "",
+      fechaNacimiento: ""
+    };
+
     const { name, value } = e.target;
+
+    if (name === "tipoTutor") {
+      setForm({ ...initialForm, tipoTutor: value });
+      setError("");
+      setSuccess("");
+      return;
+    }
     setForm((prev) => ({...prev,[name]: name === "curp" ? value.toUpperCase(): value}));
   }
 
@@ -113,56 +130,47 @@ function Home() {
                           <input
                             type="radio"
                             name="tipoTutor"
-                            value="nacional"
-                            checked={form.tipoTutor === "nacional"}
+                            value="existente"
+                            checked={form.tipoTutor === "existente"}
                             onChange={handleChange}
                             required
                           />
-                          Nacional
+                          Existente
                         </label>
                         <label className="d-flex align-items-center gap-1">
                           <input
                             type="radio"
                             name="tipoTutor"
-                            value="extranjero_con_curp"
-                            checked={form.tipoTutor === "extranjero_con_curp"}
+                            value="nuevo"
+                            checked={form.tipoTutor === "nuevo"}
                             onChange={handleChange}
                             required
                           />
-                          Extranjero con CURP
-                        </label>
-                        <label className="d-flex align-items-center gap-1">
-                          <input
-                            type="radio"
-                            name="tipoTutor"
-                            value="extranjero_sin_curp"
-                            checked={form.tipoTutor === "extranjero_sin_curp"}
-                            onChange={handleChange}
-                            required
-                          />
-                          Extranjero sin CURP
+                          Nuevo
                         </label>
                       </div>
-                      <div className="CURP-showCURPInput">
-                        <div className="row mb-4 justify-content-md-center">
-                          <div className="col-12 text-center d-flex  flex-column justify-content-center align-items-center gap-2 mt-3">
-                            <input className="form-control border border-dark shadow"
-                            type="text" 
-                            name="curp"
-                            value={form.curp}
-                            onChange={handleChange}
-                            placeholder="Ingresa la CURP del tutor"
-                            minLength={18}
-                            maxLength={18}
-                            pattern = "[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[0-9A-Z]{2}"
-                            required
-                            />
-                            <button className="btnCurp btn btn-primary btn-sm" type="button" onClick={handleBuscar} disabled={loading}>
-                              {loading ? "Buscando..." : "Buscar CURP"}
-                            </button>
+                      {form.tipoTutor === "existente" && (
+                        <div className="CURP-showCURPInput">
+                          <div className="row mb-4 justify-content-md-center">
+                            <div className="col-12 text-center d-flex  flex-column justify-content-center align-items-center gap-2 mt-3">
+                              <input className="form-control border border-dark shadow"
+                              type="text" 
+                              name="curp"
+                              value={form.curp}
+                              onChange={handleChange}
+                              placeholder="Ingresa la CURP del tutor"
+                              minLength={18}
+                              maxLength={18}
+                              pattern = "[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[0-9A-Z]{2}"
+                              required
+                              />
+                              <button className="btnCurp btn btn-primary btn-sm" type="button" onClick={handleBuscar} disabled={loading}>
+                                {loading ? "Buscando..." : "Buscar CURP"}
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                     <div>
                       <div className="row mb-4 justify-content-md-center">
