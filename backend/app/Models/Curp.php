@@ -13,9 +13,8 @@ class Curp extends Model
         'nombre',
         'primer_apellido',
         'segundo_apellido',
-        'fecha_nacimiento',
         'sexo',
-        'entidad_nacimiento',
-        'nacionalidad',
+        'fecha_nacimiento',
+        'entidad_nacimiento', 
   ];
 }

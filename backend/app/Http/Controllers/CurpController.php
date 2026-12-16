@@ -62,4 +62,29 @@ class CurpController extends Controller
             'data'    => $persona
         ], 200);
     }
+
+    public function crear(Request $request)
+    {
+        $validated = $request->validate([
+            'curp'             => ['required', 'string', 'size:18',
+                                  'regex:/^[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[0-9A-Z]{2}$/',
+                                  'unique:curps,curp'],
+            'nombre'           => ['required', 'string', 'min:2', 'max:100'],
+            'primer_apellido'  => ['required', 'string', 'max:100'],
+            'segundo_apellido' => ['required', 'string', 'max:100'],
+            'sexo'             => ['required', 'in:H,M'],
+            'fecha_nacimiento' => ['required', 'date', 'before:today'],
+        ], [
+            'curp.unique' => 'Esta CURP ya está registrada. Usa la opción "Existente".',
+        ]);
+
+        $validated['entidad_nacimiento'] = substr($validated['curp'], 11, 2);
+
+        $tutor = Curp::create($validated);
+
+        return response()->json([
+            'message' => 'Tutor registrado correctamente',
+            'data'    => $tutor,
+        ], 201);
+    }
 }
