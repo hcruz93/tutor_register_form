@@ -106,6 +106,36 @@ function Home() {
     }
   };
 
+  const handleEliminar = async () => {
+    const confirmar = window.confirm(
+      `¿Seguro que deseas eliminar al tutor con CURP ${form.curp}? Esta acción no se puede deshacer.`
+    );
+    if (!confirmar) return;
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await axios.delete(
+        `http://localhost:8000/api/curp/eliminar/${form.curp}`
+      );
+
+      // Vuelve a la barra de búsqueda, listo para otra CURP
+      setForm({ ...initialForm, tipoTutor: "existente" });
+      setEncontrado(false);
+      setSuccess(response.data.message);
+    } catch (err) {
+      if (err.response) {
+        setError(err.response.data.message || "Error al eliminar");
+      } else {
+        setError("Error de conexión con el servidor");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Nuevo: formulario vacío. Existente: solo después de encontrar la CURP.
   const mostrarFormulario =
     form.tipoTutor === "nuevo" || (form.tipoTutor === "existente" && encontrado);
@@ -182,9 +212,8 @@ function Home() {
                               </button>
                             </div>
                           </div>
-                          {!encontrado && error && (
-                            <p style={{ color: "red" }}>{error}</p>
-                          )}
+                          {!encontrado && error && <p style={{ color: "red" }}>{error}</p>}
+                          {!encontrado && success && <p style={{ color: "green" }}>{success}</p>}
                         </div>
                       )}
                     </div>
@@ -313,17 +342,31 @@ function Home() {
                         {error && <p style={{ color: "red" }}>{error}</p>}
                         {success && <p style={{ color: "green" }}>{success}</p>}
 
-                        <button
-                          type="submit"
-                          className="btn btn-success mt-2"
-                          disabled={loading}
-                        >
-                          {loading
-                            ? "Guardando..."
-                            : form.tipoTutor === "nuevo"
-                            ? "Guardar"
-                            : "Actualizar"}
-                        </button>
+                        <div className="d-flex justify-content-center gap-2 mt-2">
+                          <button
+                            type="submit"
+                            className="btn btn-success"
+                            disabled={loading}
+                          >
+                            {loading
+                              ? "Guardando..."
+                              : form.tipoTutor === "nuevo"
+                              ? "Guardar"
+                              : "Actualizar"}
+                          </button>
+
+                          {form.tipoTutor === "existente" && (
+                            <button
+                              type="button"
+                              className="btn btn-danger"
+                              onClick={handleEliminar}
+                              disabled={loading}
+                            >
+                              Eliminar
+                            </button>
+                          )}
+                        </div>
+
                       </div>
                     )}
                   </div>

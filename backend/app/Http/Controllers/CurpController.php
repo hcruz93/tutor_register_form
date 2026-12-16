@@ -87,4 +87,28 @@ class CurpController extends Controller
             'data'    => $tutor,
         ], 201);
     }
+
+    public function eliminar($curp)
+    {
+        $tutor = Curp::where('curp', $curp)->first();
+
+        if (!$tutor) {
+            return response()->json([
+                'message' => 'No se encontró la CURP.',
+            ], 404);
+        }
+
+        try {
+            $tutor->delete();
+        } catch (QueryException $e) {
+            // Por ejemplo, si otra tabla tiene registros ligados a este tutor
+            return response()->json([
+                'message' => 'No se puede eliminar: el tutor tiene registros relacionados.',
+            ], 409);
+        }
+
+        return response()->json([
+            'message' => 'Tutor eliminado correctamente',
+        ]);
+    }
 }
